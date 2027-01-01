@@ -29,7 +29,8 @@ jobs:
   enforce:
     runs-on: ubuntu-latest
     steps:
-      - uses: soatok/nopilot@v1 # Note: use zizmor to replace this with the SHA256 commit hash of the latest release
+      - uses: soatok/nopilot@v1
+        # Note: use zizmor to replace this with the SHA256 commit hash of the latest release
         with:
           mode: close # fail
 ```

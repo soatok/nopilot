@@ -4,7 +4,7 @@ author: soatok
 
 inputs:
   mode:
-    description: 'Ebforcement mode (close or fail)'
+    description: 'Enforcement mode (close or fail)'
     required: false
     default: fail
 
@@ -12,6 +12,7 @@ runs:
   using: composite
   steps:
     - name: Check for Copilot review requests
+      if: github.event.pull_request.state == 'open'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
@@ -19,4 +20,4 @@ runs:
         PR_NUMBER: ${{ github.event.pull_request.number }}
         ACTION: ${{ github.event.action }}
         REVIEWER_ID: ${{ github.event.requested_reviewer.id }}
-      run: bash "$GITHUB_ACTION_PATHS/enforce.sh"
+      run: bash "$GITHUB_ACTION_PATH/enforce.sh"
