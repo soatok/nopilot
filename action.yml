@@ -4,7 +4,7 @@ author: soatok
 
 inputs:
   mode:
-    description: 'Ebforcement mode (close or fail)'
+    description: 'Enforcement mode (close or fail)'
     required: false
     default: fail
 
