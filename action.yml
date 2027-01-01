@@ -1,0 +1,22 @@
+name: Nopilot
+description: Automatically reject PRs with Non-consensual Copilot Reviews
+author: soatok
+
+inputs:
+  mode:
+    description: 'Ebforcement mode (close or fail)'
+    required: false
+    default: fail
+
+runs:
+  using: composite
+  steps:
+    - name: Check for Copilot review requests
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        MODE: ${{ inputs.mode }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        ACTION: ${{ github.event.action }}
+        REVIEWER_ID: ${{ github.event.requested_reviewer.id }}
+      run: bash "$GITHUB_ACTION_PATHS/enforce.sh"
