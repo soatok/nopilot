@@ -43,3 +43,9 @@ That's all there is to it.
 
 No. This only fails or closes pull requests that come with a "Copilot code review". Since GitHub doesn't give users an
 option to disable other people's code review requests, I took matters into my own paws.
+
+### Can I reopen a pull request that Nopilot closed?
+
+Yes. In `close` mode, the nopilot workflow will close a pull request at most **once**. If it's a valuable contribution
+in spite of the Copilot review annoyance, you're free to reopen it and keep reviewing it, even if someone requests
+Copilot again.
