@@ -46,7 +46,9 @@ option to disable other people's code review requests, I took matters into my ow
 
 ### Can I reopen a pull request that Nopilot closed?
 
-Yes. In `close` mode, the nopilot workflow will close a pull request at most **once**. If it's a valuable contribution
+Yes. In `close` mode, Nopilot first posts a short comment explaining the close, carrying a hidden marker, and
+will close a pull request at most **once**. The marker is how a later run tells a close by Nopilot apart from a
+close by another workflow running under the same bot account. If it's a valuable contribution
 in spite of the Copilot review annoyance, you're free to reopen it and keep reviewing it, even if someone requests
 Copilot again.
 
