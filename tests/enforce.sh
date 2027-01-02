@@ -8,7 +8,10 @@ export GITHUB_REPOSITORY=example/test PR_NUMBER=42 GH_TOKEN=dummy
 gh() {
   if [[ "$*" == "api --method PATCH repos/example/test/pulls/42 -f state=closed --silent" ]]; then
     echo closed
-  elif [[ "$1 $2 $3 $4" == "api --paginate repos/example/test/issues/42/events?per_page=100 --jq" ]]; then
+  elif [[ "$1 $2 $3" == "api --method POST" ]]; then
+    # The close marker comment: it must carry the hidden marker.
+    [[ "$3" == "repos/example/test/issues/42/comments" && "$5" == *"<!-- nopilot:closed -->"* ]] || return 98
+  elif [[ "$1 $2 $3 $4" == "api --paginate repos/example/test/issues/42/timeline?per_page=100 --jq" ]]; then
     jq -r "$5" <<< "$HISTORY" | tr -d '\r'
   else
     return 99
@@ -50,7 +53,8 @@ check "Copilot request in history" block reopened "" '[
 
 # Each array represents a separate page of issue events.
 reopened='[
-  {"event":"review_requested","requested_reviewer":{"id":175728472}}
+  {"event":"review_requested","requested_reviewer":{"id":175728472}},
+  {"event":"commented","user":{"login":"github-actions[bot]"},"body":"Closed by Nopilot. <!-- nopilot:closed -->"}
 ]
 [
   {"event":"closed","actor":{"login":"github-actions[bot]"}},
@@ -63,4 +67,26 @@ check "unrelated close before first Copilot request" block review_requested 1757
   {"event":"closed","actor":{"login":"github-actions[bot]"}},
   {"event":"reopened","actor":{"login":"maintainer"}},
   {"event":"review_requested","requested_reviewer":{"id":175728472}}
+]'
+
+# A close by another workflow under the same bot account is not a Nopilot
+# close: with no marker in the history, close mode must still close.
+check "closed by another workflow, then reopened" block review_requested 175728472 '[
+  {"event":"review_requested","requested_reviewer":{"id":175728472}},
+  {"event":"closed","actor":{"login":"github-actions[bot]"}},
+  {"event":"reopened","actor":{"login":"maintainer"}}
+]'
+# A marker with no close after it means an earlier run commented but failed
+# to close, so the close is retried.
+check "marker without a close" block reopened "" '[
+  {"event":"review_requested","requested_reviewer":{"id":175728472}},
+  {"event":"commented","user":{"login":"github-actions[bot]"},"body":"Closed by Nopilot. <!-- nopilot:closed -->"}
+]'
+# Only the bot account can leave the marker. A copied marker in a human
+# comment does not make a later bot close count as a Nopilot close.
+check "marker copied by a human" block reopened "" '[
+  {"event":"review_requested","requested_reviewer":{"id":175728472}},
+  {"event":"commented","user":{"login":"maintainer"},"body":"<!-- nopilot:closed -->"},
+  {"event":"closed","actor":{"login":"github-actions[bot]"}},
+  {"event":"reopened","actor":{"login":"maintainer"}}
 ]'
