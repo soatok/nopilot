@@ -49,3 +49,11 @@ option to disable other people's code review requests, I took matters into my ow
 Yes. In `close` mode, the nopilot workflow will close a pull request at most **once**. If it's a valuable contribution
 in spite of the Copilot review annoyance, you're free to reopen it and keep reviewing it, even if someone requests
 Copilot again.
+
+### If you hate it so much, why don't you just leave GitHub?
+
+If you can vote with your feet and move your software development to [Codeberg](http://codeberg.org/) or some other 
+platform? Awesome. You should totally do that if you want to!
+
+**But that's not an option for everyone.** Saying "Just \_\_\_" as if it's the only option on the table is kind of rude.
+Instead, I built this to help people push back on Microslop's dark patterns.
